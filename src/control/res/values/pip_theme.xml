@@ -14,7 +14,6 @@
         <item name="android:colorAccent">@color/pip_iris</item>
         <item name="android:colorPrimary">@color/pip_night</item>
         <item name="android:fontFamily">@font/pip_sans</item>
-        <item name="android:forceDarkAllowed">false</item>
     </style>
     <item type="id" name="pip_settings" />
     <item type="id" name="pip_mic" />
