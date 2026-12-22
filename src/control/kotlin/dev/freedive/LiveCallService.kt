@@ -11,6 +11,7 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
@@ -143,14 +144,20 @@ class LiveCallService : Service() {
         )
         val stop = Intent(this, LiveCallService::class.java).setAction(END).putExtra("id", selected.id)
         val cancel = PendingIntent.getService(this, 0, stop, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val notification = Notification.Builder(this, CHANNEL)
+        val builder = Notification.Builder(this, CHANNEL)
             .setContentTitle(title).setContentText(getString(R.string.call_active))
             .setSmallIcon(R.drawable.quick_tile).setOngoing(true)
-            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        if (Build.VERSION.SDK_INT >= 31)
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        val notification = builder
             .addAction(Notification.Action.Builder(null, getString(R.string.stop), cancel).build())
             .build()
-        startForeground(NOTIFICATION, notification,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIFICATION, notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        } else {
+            startForeground(NOTIFICATION, notification)
+        }
     }
 
     private fun connect(selected: Grant, offer: String) {
