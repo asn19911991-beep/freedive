@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Build
 import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
@@ -88,11 +89,20 @@ class ControlActivity : Activity() {
         }
     }
 
+    private fun ControlViews.keyboardVisible(insets: WindowInsets): Boolean =
+        if (Build.VERSION.SDK_INT >= 30) insets.isVisible(WindowInsets.Type.ime())
+        else insets.systemWindowInsetBottom > dp(150)
+
     private fun ControlViews.spaceAboveKeyboard(insets: WindowInsets): Int {
-        if (!insets.isVisible(WindowInsets.Type.ime())) return Int.MAX_VALUE
-        val bars = insets.getInsets(WindowInsets.Type.ime() or WindowInsets.Type.systemBars() or
-            WindowInsets.Type.displayCutout())
-        return dp(config.screenHeightDp) - bars.top - bars.bottom
+        if (Build.VERSION.SDK_INT >= 30) {
+            if (!insets.isVisible(WindowInsets.Type.ime())) return Int.MAX_VALUE
+            val bars = insets.getInsets(WindowInsets.Type.ime() or WindowInsets.Type.systemBars() or
+                WindowInsets.Type.displayCutout())
+            return dp(config.screenHeightDp) - bars.top - bars.bottom
+        }
+        val bottom = insets.systemWindowInsetBottom
+        if (bottom <= dp(150)) return Int.MAX_VALUE
+        return dp(config.screenHeightDp) - insets.systemWindowInsetTop - bottom
     }
 
     private fun ControlViews.homePage(header: View, compose: View): View {
@@ -128,7 +138,7 @@ class ControlActivity : Activity() {
                 val showArt = room >= dp(if (landscape) 280 else 460)
                 decoration.forEach { it.isVisible = showArt }
                 header.isVisible = showArt || room >= dp(310)
-                toggle.isVisible = !insets.isVisible(WindowInsets.Type.ime())
+                toggle.isVisible = !keyboardVisible(insets)
                 summary.isVisible = room >= dp(200)
                 insets
             }
