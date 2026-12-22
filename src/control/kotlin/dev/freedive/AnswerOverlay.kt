@@ -6,7 +6,7 @@ import android.graphics.Point
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
-import android.graphics.text.LineBreaker
+import android.text.Layout
 import android.os.Build
 import android.view.Display
 import android.view.Gravity
@@ -108,7 +108,7 @@ internal class AnswerOverlay(
             if (draft != null) textSize = 16f
             else if ('\n' !in reply && paint.measureText(reply) <= ui.dp(270)) typeface = ui.strong
             else textSize = 17f
-            breakStrategy = if (draft == null) LineBreaker.BREAK_STRATEGY_BALANCED else LineBreaker.BREAK_STRATEGY_HIGH_QUALITY
+            breakStrategy = if (draft == null) Layout.BREAK_STRATEGY_BALANCED else Layout.BREAK_STRATEGY_HIGH_QUALITY
             setLineSpacing(ui.dp(3).toFloat(), 1f)
             setPadding(ui.dp(10), 0, ui.dp(10), 0)
             setText(reply)
