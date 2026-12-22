@@ -33,9 +33,12 @@ import kotlin.math.roundToInt
 
 internal fun Activity.preparePipWindow() {
     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-    if (Build.VERSION.SDK_INT < 35) {
-        @Suppress("DEPRECATION")
+    if (Build.VERSION.SDK_INT >= 30) {
         window.setDecorFitsSystemWindows(false)
+    } else {
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
     }
 }
 
@@ -207,9 +210,14 @@ internal class ControlViews(val context: Context) {
         isFillViewport = true
         isFocusableInTouchMode = true
         setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
-                WindowInsets.Type.ime())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            if (Build.VERSION.SDK_INT >= 30) {
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
+                    WindowInsets.Type.ime())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            } else {
+                view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
             insets
         }
         val margin = pageMargin(maxWidth)
