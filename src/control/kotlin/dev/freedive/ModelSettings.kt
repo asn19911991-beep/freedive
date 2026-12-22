@@ -237,15 +237,16 @@ class ModelSettings : Activity() {
                         }, 4)
                     }
                 }
-                heading.stateDescription = getString(R.string.model_collapsed)
+                if (android.os.Build.VERSION.SDK_INT >= 30) heading.if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = getString(R.string.model_collapsed)
                 heading.setOnClickListener {
                     val expand = choices.isGone
                     choices.isGone = !expand
-                    heading.stateDescription = getString(if (expand) R.string.model_expanded else R.string.model_collapsed)
+                    if (android.os.Build.VERSION.SDK_INT >= 30) heading.if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = getString(if (expand) R.string.model_expanded else R.string.model_collapsed)
                     val arrow = if (expand) R.drawable.model_collapse else R.drawable.model_expand
                     heading.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, arrow, 0)
                     if (expand) choices.doOnLayout {
-                        val bottom = it.rootWindowInsets.getInsets(WindowInsets.Type.systemBars()).bottom
+                        @Suppress("DEPRECATION")
+                        val bottom = it.rootWindowInsets?.systemWindowInsetBottom ?: 0
                         it.requestRectangleOnScreen(Rect(0, -heading.height, it.width, it.height + bottom + dp(12)))
                     }
                 }
@@ -487,7 +488,8 @@ class ModelSettings : Activity() {
                     val arrow = if (expand) R.drawable.model_collapse else R.drawable.model_expand
                     setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, arrow, 0)
                     if (expand) options.doOnLayout {
-                        val bottom = it.rootWindowInsets.getInsets(WindowInsets.Type.systemBars()).bottom
+                        @Suppress("DEPRECATION")
+                        val bottom = it.rootWindowInsets?.systemWindowInsetBottom ?: 0
                         it.requestRectangleOnScreen(Rect(0, -height, it.width, it.height + bottom + dp(12)))
                     }
                 }
