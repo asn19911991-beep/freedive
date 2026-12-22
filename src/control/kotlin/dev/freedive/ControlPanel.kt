@@ -79,7 +79,7 @@ internal class ControlPanel(
         isFocusableInTouchMode = true
         id = R.id.screen_panel
         clipChildren = false
-        importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        excludeFromContentCaptureCompat(true)
     }
     private val stop = PipButton(service).apply {
         id = R.id.screen_cancel
