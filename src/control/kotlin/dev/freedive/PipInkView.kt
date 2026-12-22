@@ -8,7 +8,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.RenderNode
+import android.os.Build\nimport android.graphics.RenderNode
 import android.view.View
 import androidx.core.graphics.withSave
 import kotlin.math.PI
@@ -29,7 +29,7 @@ internal class PipInkView(
     private val brush = Paint(Paint.ANTI_ALIAS_FLAG)
     private val backgroundInk = paper?.inkPaper()
     private val placement = Matrix()
-    private val dryInk = paper?.let { sheet ->
+    @SuppressLint("NewApi")\n    private val dryInk = if (Build.VERSION.SDK_INT >= 29) paper?.let { sheet ->
         val margin = (20f * dp).roundToInt()
         RenderNode("Pip paper").apply {
             setPosition(sheet.left.toInt() - margin, sheet.top.toInt() - margin,
@@ -135,7 +135,7 @@ internal class PipInkView(
 
     override fun onDetachedFromWindow() {
         cancel()
-        dryInk?.discardDisplayList()
+        if (Build.VERSION.SDK_INT >= 29) dryInk?.discardDisplayList()
         detached?.invoke()
         super.onDetachedFromWindow()
     }
@@ -222,7 +222,7 @@ internal class PipInkView(
     }
 
     // Cache the paper, shadow and dry strokes between pen lifts.
-    private fun drawPaper(canvas: Canvas, sheet: RectF) {
+    @SuppressLint("NewApi")\n    private fun drawPaper(canvas: Canvas, sheet: RectF) {
         val layer = dryInk
         if (!canvas.isHardwareAccelerated || layer == null) return drawDryInk(canvas, sheet)
         if (recorded != index || !layer.hasDisplayList()) {
