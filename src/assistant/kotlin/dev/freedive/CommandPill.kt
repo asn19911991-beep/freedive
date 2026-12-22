@@ -35,7 +35,7 @@ internal class CommandPill(context: Context) : LinearLayout(context) {
         imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or
             EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
         importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
-        importantForContentCapture = IMPORTANT_FOR_CONTENT_CAPTURE_NO
+        excludeFromContentCaptureCompat(false)
         isSaveEnabled = false
         filterTouchesWhenObscured = true
         pillText()
