@@ -185,7 +185,7 @@ internal class ControlViews(val context: Context) {
         setPadding(dp(14), dp(10), dp(14), dp(10))
         background = shape(if (activity) Color.WHITE else surface).apply { setStroke(dp(1), stroke) }
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-        importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
+        excludeFromContentCaptureCompat(false)
         isSaveEnabled = false
         filterTouchesWhenObscured = true
     }
