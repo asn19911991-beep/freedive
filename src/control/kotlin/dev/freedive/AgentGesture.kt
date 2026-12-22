@@ -50,13 +50,16 @@ private fun ControlService.surface(source: SelectionSource, strip: Rect): Region
     if (!normal || keyboardVisible() || strip.isEmpty || tree.activeWindowId() != source.windowId) null
     else withWindows { windows ->
         val app = windows.singleOrNull { it.id == source.windowId } ?: return@withWindows null
-        if (!app.isActive || !app.isFocused || app.displayId != Display.DEFAULT_DISPLAY ||
+        if (!app.isActive || !app.isFocused ||
+            (Build.VERSION.SDK_INT >= 30 && app.displayId != Display.DEFAULT_DISPLAY) ||
             app.type != AccessibilityWindowInfo.TYPE_APPLICATION || app.isInPictureInPictureMode) return@withWindows null
         val region = Region().also(app::getRegionInScreen)
         region.op(area, Region.Op.INTERSECT)
         region.op(strip, Region.Op.DIFFERENCE)
         for (other in windows) {
-            if (other.id != app.id && other.displayId == app.displayId && other.layer >= app.layer) {
+            if (other.id != app.id &&
+                (Build.VERSION.SDK_INT < 30 || other.displayId == app.displayId) &&
+                other.layer >= app.layer) {
                 region.op(Region().also(other::getRegionInScreen), Region.Op.DIFFERENCE)
             }
         }
