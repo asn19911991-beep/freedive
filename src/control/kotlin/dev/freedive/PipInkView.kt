@@ -38,7 +38,7 @@ internal class PipInkView(
                 sheet.right.toInt() + margin, sheet.bottom.toInt() + margin)
             setUseCompositingLayer(true, null)
         }
-    }
+    } else null
     private var recorded = -1
     private var playback: ValueAnimator? = null
     var detached: (() -> Unit)? = null
