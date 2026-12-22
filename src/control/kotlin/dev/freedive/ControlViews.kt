@@ -31,16 +31,6 @@ import androidx.core.text.inSpans
 import androidx.core.text.scale
 import kotlin.math.roundToInt
 
-internal fun View.excludeFromContentCaptureCompat(excludeDescendants: Boolean) {
-    if (Build.VERSION.SDK_INT >= 30) {
-        importantForContentCapture = if (excludeDescendants) {
-            View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
-        } else {
-            View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
-        }
-    }
-}
-
 internal fun Activity.preparePipWindow() {
     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     if (Build.VERSION.SDK_INT < 35) {
