@@ -74,9 +74,12 @@ class GuideActivity : Activity() {
         super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
-        if (Build.VERSION.SDK_INT < 35) {
-            @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT in 30..34) {
             window.setDecorFitsSystemWindows(false)
+        } else if (Build.VERSION.SDK_INT < 30) {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
         }
     }
 
@@ -195,9 +198,11 @@ private class ScreenGuide(ctx: Context) : VoiceInteractionSession(ctx) {
         window?.window?.apply {
             setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
             addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            attributes = attributes.apply {
-                fitInsetsTypes = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
-                fitInsetsSides = WindowInsets.Side.all()
+            if (Build.VERSION.SDK_INT >= 30) {
+                attributes = attributes.apply {
+                    fitInsetsTypes = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                    fitInsetsSides = WindowInsets.Side.all()
+                }
             }
         }
         panel = GuidePanel(ui)
@@ -354,15 +359,20 @@ private class ScreenGuide(ctx: Context) : VoiceInteractionSession(ctx) {
         // The focused guide and the source behind it can arrive in either order.
         var first: Int? = null
         checkingHost = { state ->
-            val isSource = source == state.activityId
-            when {
-                state.count != 2 || state.index !in 0..1 || state.index == first ||
-                    state.assistStructure != null || state.isFocused == isSource -> closeGuide()
-                first == null -> first = state.index
-                else -> {
-                    checkingHost = null
-                    showTargets(labels)
+            if (Build.VERSION.SDK_INT >= 29) {
+                val isSource = source == state.activityId
+                when {
+                    state.count != 2 || state.index !in 0..1 || state.index == first ||
+                        state.assistStructure != null || state.isFocused == isSource -> closeGuide()
+                    first == null -> first = state.index
+                    else -> {
+                        checkingHost = null
+                        showTargets(labels)
+                    }
                 }
+            } else {
+                checkingHost = null
+                showTargets(labels)
             }
         }
         try {
