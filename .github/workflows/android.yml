@@ -32,6 +32,16 @@ jobs:
           createTypedDebugUnitTestCoverageReport createAssistantDebugUnitTestCoverageReport createControlDebugUnitTestCoverageReport
           assembleDebug assembleTypedDebugAndroidTest assembleAssistantDebugAndroidTest assembleControlDebugAndroidTest
           lintTypedDebug lintAssistantDebug lintControlDebug
+      - name: Upload Android compatibility diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-compatibility-diagnostics
+          path: |
+            build/intermediates/lint_intermediate_text_report/controlDebug/lintReportControlDebug/lint-results-controlDebug.txt
+            build/reports/lint-results-controlDebug.html
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Check packaged permission sets
         run: |
           for apk in build/outputs/apk/{typed,assistant,control}/debug/*.apk
