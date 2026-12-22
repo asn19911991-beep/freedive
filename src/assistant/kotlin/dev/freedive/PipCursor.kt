@@ -31,7 +31,7 @@ internal class PipCursor(context: Context) : View(context) {
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        importantForContentCapture = IMPORTANT_FOR_CONTENT_CAPTURE_NO
+        excludeFromContentCaptureCompat(false)
     }
 
     fun fly(
