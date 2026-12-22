@@ -2,10 +2,12 @@ package dev.freedive
 
 import android.animation.ValueAnimator
 import android.content.ClipboardManager
+import android.graphics.Point
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.text.LineBreaker
+import android.os.Build
 import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
@@ -77,9 +79,9 @@ internal class AnswerOverlay(
             softInputMode = LayoutParams.SOFT_INPUT_ADJUST_NOTHING
             title = service.getString(titleId)
         }
-        private val timeout = service.getSystemService(AccessibilityManager::class.java)
+        private val timeout = if (Build.VERSION.SDK_INT >= 29) service.getSystemService(AccessibilityManager::class.java)
             .getRecommendedTimeoutMillis(if (draft == null) 45_000 else 120_000, AccessibilityManager.FLAG_CONTENT_TEXT or
-                AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
+                AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong() else if (draft == null) 45_000L else 120_000L
         private val dismiss = Runnable {
             if (card === this) {
                 close()
@@ -115,7 +117,7 @@ internal class AnswerOverlay(
         private val root = object : FrameLayout(service) {
             override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
                 super.onWindowFocusChanged(hasWindowFocus)
-                if (hasWindowFocus && editing) input?.windowInsetsController?.show(WindowInsets.Type.ime())
+                if (hasWindowFocus && editing) showKeyboard()
             }
 
             override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -136,7 +138,7 @@ internal class AnswerOverlay(
             excludeFromContentCaptureCompat(true)
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
             isSaveFromParentEnabled = false
-            isForceDarkAllowed = false
+            if (Build.VERSION.SDK_INT >= 29) isForceDarkAllowed = false
             val margin = ui.dp(8)
             setPadding(margin, margin, margin, margin)
             val paper = ui.column().apply {
@@ -151,7 +153,7 @@ internal class AnswerOverlay(
                 addView(header(), MATCH_PARENT, ui.dp(50))
                 addView(ScrollView(service).apply {
                     isVerticalScrollBarEnabled = true
-                    verticalScrollbarThumbDrawable = ui.shape(0x556350CC, 2).apply {
+                    if (Build.VERSION.SDK_INT >= 29) verticalScrollbarThumbDrawable = ui.shape(0x556350CC, 2).apply {
                         setSize(ui.dp(3), ui.dp(18))
                     }
                     isVerticalFadingEdgeEnabled = true
@@ -199,6 +201,13 @@ internal class AnswerOverlay(
             root.postDelayed(dismiss, if (editing) maxOf(timeout, 120_000L) else timeout)
         }
 
+        private fun showKeyboard() {
+            val field = input ?: return
+            if (Build.VERSION.SDK_INT >= 30) field.windowInsetsController?.show(WindowInsets.Type.ime())
+            else (service.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+                .showSoftInput(field, InputMethodManager.SHOW_IMPLICIT)
+        }
+
         private fun edit() {
             if (card !== this || input == null) return
             if (!editing) {
@@ -212,7 +221,7 @@ internal class AnswerOverlay(
                 input.requestFocus()
                 resetTimeout()
             }
-            if (input.hasWindowFocus()) input.windowInsetsController?.show(WindowInsets.Type.ime())
+            if (input.hasWindowFocus()) showKeyboard()
         }
 
         private fun submit() {
@@ -308,19 +317,23 @@ internal class AnswerOverlay(
         }
 
         private fun safeArea(minWidth: Int, minHeight: Int): InkBox? {
-            val metrics = manager.currentWindowMetrics
-            val area = metrics.bounds
-            val insets = metrics.windowInsets
-            val imeBottom = area.bottom - insets.getInsets(WindowInsets.Type.ime()).bottom
-            area.inset(insets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or
-                WindowInsets.Type.systemGestures() or WindowInsets.Type.displayCutout()))
-            area.bottom = minOf(area.bottom, imeBottom)
+            val size = Point()
+            @Suppress("DEPRECATION")
+            manager.defaultDisplay.getRealSize(size)
+            val area = Rect(0, 0, size.x, size.y)
+            val insets = root.rootWindowInsets
+            if (insets != null) {
+                area.left += insets.stableInsetLeft
+                area.top += insets.stableInsetTop
+                area.right -= insets.stableInsetRight
+                area.bottom -= insets.stableInsetBottom
+            }
             if (area.width() < minWidth || area.height() < minHeight) return null
             var safe = InkBox(area.left, area.top, area.right, area.bottom)
             // Some keyboards report only a partial inset during their exit.
             service.withWindows { windows ->
                 for (window in windows) {
-                    if (window.displayId != Display.DEFAULT_DISPLAY ||
+                    if ((Build.VERSION.SDK_INT >= 30 && window.displayId != Display.DEFAULT_DISPLAY) ||
                         window.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue
                     val keyboard = Rect().also(window::getBoundsInScreen)
                     val box = InkBox(keyboard.left, keyboard.top, keyboard.right, keyboard.bottom)
