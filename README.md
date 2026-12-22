@@ -21,6 +21,14 @@
   <img src="docs/media/freedive.webp" width="100%" alt="Pip and a pearl cursor next to a Pixel 9 drawing a whale.">
 </p>
 
+## Android 9 / ARMv7 phones
+
+**For Android 8–11 (including Android 9), use the Typed build.** Control and Assist require Android 12 or later and will not install on Android 9. Typed provides text commands, app previews, shortcuts, conversions and timers; it does not provide the floating Pip screen-control agent.
+
+The Android 9 build is produced by the `Android 9 ARMv7 APK` workflow. Open the repository's **Actions** tab, select that workflow, and download the `freedive-android9-armv7` artifact from a successful run. The APK is a universal Java/Kotlin build; the workflow checks that it contains no native `.so` libraries, so it does not depend on an ARM64-only native binary.
+
+See [Android 9 installation notes](docs/ANDROID-9.md).
+
 ## Watch Pip work
 
 <p align="center">
