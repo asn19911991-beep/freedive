@@ -1,10 +1,12 @@
 package dev.freedive
 
+import android.annotation.SuppressLint
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.Intent
 
 // Only named navigation actions can reach performGlobalAction.
+@SuppressLint("InlinedApi")
 internal enum class SystemNavigation(val tool: String, val action: Int, val label: Int) {
     HOME("home", AccessibilityService.GLOBAL_ACTION_HOME, R.string.agent_home),
     ALL_APPS("allApps", AccessibilityService.GLOBAL_ACTION_ACCESSIBILITY_ALL_APPS, R.string.agent_all_apps),
