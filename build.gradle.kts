@@ -22,7 +22,8 @@ android {
         }
         create("control") {
             dimension = "interaction"
-            minSdk = 26
+            // The target device runs Android 9 (API 28).
+            minSdk = 28
             applicationIdSuffix = ".control"
         }
     }
