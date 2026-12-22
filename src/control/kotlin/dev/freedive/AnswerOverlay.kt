@@ -1,5 +1,6 @@
 package dev.freedive
 
+import android.annotation.SuppressLint
 import android.animation.ValueAnimator
 import android.content.ClipboardManager
 import android.graphics.Point
@@ -68,6 +69,7 @@ internal class AnswerOverlay(
         active.detach()
     }
 
+    @SuppressLint("WrongConstant")
     private inner class Card(
         reply: String, private val placement: AnswerPlacement, private val draft: AgentAction.Draft?,
         private val onFollowUp: ((String) -> Boolean)?
