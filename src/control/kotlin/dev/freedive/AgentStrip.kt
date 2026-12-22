@@ -43,7 +43,7 @@ internal class AgentStrip(
         }
         elevation = ui.dp(6).toFloat()
         setPadding(ui.dp(6), ui.dp(6), ui.dp(8), ui.dp(6))
-        importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        excludeFromContentCaptureCompat(true)
     }
     private val pip = PipButton(service).apply {
         id = R.id.screen_cancel
