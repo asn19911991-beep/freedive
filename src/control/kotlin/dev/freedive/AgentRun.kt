@@ -1,6 +1,8 @@
 package dev.freedive
 
+import android.graphics.Point
 import android.graphics.Rect
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock.elapsedRealtime
@@ -185,7 +187,10 @@ internal class AgentRun(
     }
 
     fun checkWindow() {
-        if (source != null && !main.hasCallbacks(verify)) main.postDelayed(verify, 90)
+        if (source != null) {
+            main.removeCallbacks(verify)
+            main.postDelayed(verify, 90)
+        }
     }
 
     // An event wakes one pending check. Slow or silent apps still get a bounded fallback.
@@ -220,7 +225,10 @@ internal class AgentRun(
         }
         if (phase != Phase.PLANNING && phase != Phase.PREVIEW && phase != Phase.REVIEW) return
         if (refreshing) changedAgain = true
-        else if (!main.hasCallbacks(refresh)) main.postDelayed(refresh, 48)
+        else {
+            main.removeCallbacks(refresh)
+            main.postDelayed(refresh, 48)
+        }
     }
 
     private val refresh: Runnable = Runnable {
@@ -851,7 +859,12 @@ internal class AgentRun(
             if (fresh.source.requiresPerson()) return@read fail(R.string.agent_challenge)
             // Android can report the whole window at its mid-animation offset.
             if (elapsed < 750) {
-                val display = manager.maximumWindowMetrics.bounds
+                val display = if (Build.VERSION.SDK_INT >= 30) manager.maximumWindowMetrics.bounds else {
+                    val size = Point()
+                    @Suppress("DEPRECATION")
+                    manager.defaultDisplay.getRealSize(size)
+                    Rect(0, 0, size.x, size.y)
+                }
                 val outside = fresh.items.any { row ->
                     val target = row.target
                     target.actionable && !display.contains(target.left, target.top, target.right, target.bottom)
