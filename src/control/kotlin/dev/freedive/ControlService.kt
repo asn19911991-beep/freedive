@@ -111,8 +111,11 @@ class ControlService : AccessibilityService() {
     ).apply {
         // Android 12 can ignore system bar insets for accessibility overlays.
         if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = 0
-        if (Build.VERSION.SDK_INT >= 28)
+        if (Build.VERSION.SDK_INT >= 30) {
             layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        } else if (Build.VERSION.SDK_INT >= 28) {
+            layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
         gravity = Gravity.TOP or horizontalGravity
         x = area.left
         y = area.top
