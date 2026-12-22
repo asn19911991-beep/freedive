@@ -60,7 +60,7 @@ internal class PipInkView(
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        importantForContentCapture = IMPORTANT_FOR_CONTENT_CAPTURE_NO
+        excludeFromContentCaptureCompat(false)
         drawing?.strokes?.forEach(::addLine)
     }
 
