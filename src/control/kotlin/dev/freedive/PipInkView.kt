@@ -8,7 +8,8 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
-import android.os.Build\nimport android.graphics.RenderNode
+import android.os.Build
+import android.graphics.RenderNode
 import android.view.View
 import androidx.core.graphics.withSave
 import kotlin.math.PI
@@ -29,7 +30,8 @@ internal class PipInkView(
     private val brush = Paint(Paint.ANTI_ALIAS_FLAG)
     private val backgroundInk = paper?.inkPaper()
     private val placement = Matrix()
-    @SuppressLint("NewApi")\n    private val dryInk = if (Build.VERSION.SDK_INT >= 29) paper?.let { sheet ->
+    @SuppressLint("NewApi")
+    private val dryInk = if (Build.VERSION.SDK_INT >= 29) paper?.let { sheet ->
         val margin = (20f * dp).roundToInt()
         RenderNode("Pip paper").apply {
             setPosition(sheet.left.toInt() - margin, sheet.top.toInt() - margin,
