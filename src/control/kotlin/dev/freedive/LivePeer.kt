@@ -258,7 +258,7 @@ internal class LivePeer(
 
     private fun screenSize(): Pair<Int, Int> {
         val display = checkNotNull(displays.getDisplay(Display.DEFAULT_DISPLAY))
-        if (Build.VERSION.SDK_INT >= 30) {
+        if (Build.VERSION.SDK_INT >= 31) {
             val window = context.createWindowContext(display, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
             val bounds = window.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
             return captureDimensions(bounds.width(), bounds.height())
