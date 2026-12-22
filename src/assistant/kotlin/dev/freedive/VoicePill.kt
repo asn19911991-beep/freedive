@@ -137,7 +137,9 @@ internal class VoicePill(context: Context) : LinearLayout(context), LocalVoice.F
         orientation = VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         visibility = GONE
-        importantForContentCapture = IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            importantForContentCapture = IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        }
         addView(mascot, dp(144), dp(48))
         addView(capsule, MATCH_PARENT, WRAP_CONTENT)
     }
