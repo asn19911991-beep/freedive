@@ -224,7 +224,8 @@ internal class PipInkView(
     }
 
     // Cache the paper, shadow and dry strokes between pen lifts.
-    @SuppressLint("NewApi")\n    private fun drawPaper(canvas: Canvas, sheet: RectF) {
+    @SuppressLint("NewApi")
+    private fun drawPaper(canvas: Canvas, sheet: RectF) {
         val layer = dryInk
         if (!canvas.isHardwareAccelerated || layer == null) return drawDryInk(canvas, sheet)
         if (recorded != index || !layer.hasDisplayList()) {
