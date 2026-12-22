@@ -37,7 +37,7 @@ class PipEntrySettings : Activity() {
                         setOnClickListener { addTile(this) }
                     }, 12)
                 }
-                if (roles.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
+                if (Build.VERSION.SDK_INT >= 29 && roles?.isRoleAvailable(RoleManager.ROLE_ASSISTANT) == true) {
                     section(R.string.pip_gesture)
                     line(label(R.string.pip_gesture_help))
                     assistant = button(R.string.pip_choose_assistant, R.id.pip_choose_assistant).apply {
@@ -54,8 +54,8 @@ class PipEntrySettings : Activity() {
     override fun onResume() {
         super.onResume()
         access.isVisible = ControlService.connected == null
-        if (::assistant.isInitialized) {
-            assistant.setText(if (roles.isRoleHeld(RoleManager.ROLE_ASSISTANT)) {
+        if (::assistant.isInitialized && Build.VERSION.SDK_INT >= 29) {
+            assistant.setText(if (roles?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true) {
                 R.string.pip_change_assistant
             } else R.string.pip_choose_assistant)
         }
