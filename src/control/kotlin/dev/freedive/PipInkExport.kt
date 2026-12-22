@@ -54,7 +54,9 @@ internal fun InkDrawing.writePng(output: OutputStream): Boolean {
 // Call off the main thread after the user taps Save.
 internal fun Context.saveDrawing(drawing: InkDrawing): Boolean {
     val resolver = contentResolver
-    val images = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    val images = if (android.os.Build.VERSION.SDK_INT >= 29)
+        MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
     val details = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, drawingName(LocalDateTime.now()))
         put(MediaStore.Images.Media.MIME_TYPE, "image/png")
