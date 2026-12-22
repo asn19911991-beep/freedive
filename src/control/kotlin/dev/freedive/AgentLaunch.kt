@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.net.toUri
 import java.util.UUID
 
@@ -48,7 +49,7 @@ internal class AgentLaunch(
         }?.let { Intent(it) }?.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             // Android ignores query extras when matching a previous task.
-            if (nativeSearch) identifier = UUID.randomUUID().toString()
+            if (nativeSearch && Build.VERSION.SDK_INT >= 29) identifier = UUID.randomUUID().toString()
         }
     } catch (_: RuntimeException) {
         null
