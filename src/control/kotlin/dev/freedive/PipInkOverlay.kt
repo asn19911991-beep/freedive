@@ -94,7 +94,7 @@ internal class PipInkOverlay(
             normal && area == service.area && !view.covered && !service.keyboardVisible() &&
                 service.tree.activeWindowId() == windowId && service.withWindows { windows ->
                     val app = windows.singleOrNull { it.id == windowId } ?: return@withWindows false
-                    if (!app.isActive || !app.isFocused || app.displayId != Display.DEFAULT_DISPLAY ||
+                    if (!app.isActive || !app.isFocused || (Build.VERSION.SDK_INT >= 30 && app.displayId != Display.DEFAULT_DISPLAY) ||
                         app.type != AccessibilityWindowInfo.TYPE_APPLICATION || app.isInPictureInPictureMode) {
                         return@withWindows false
                     }
