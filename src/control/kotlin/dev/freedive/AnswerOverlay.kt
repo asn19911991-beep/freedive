@@ -133,7 +133,7 @@ internal class AnswerOverlay(
             id = R.id.pip_answer
             isFocusableInTouchMode = true
             accessibilityPaneTitle = service.getString(titleId)
-            importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+            excludeFromContentCaptureCompat(true)
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
             isSaveFromParentEnabled = false
             isForceDarkAllowed = false
