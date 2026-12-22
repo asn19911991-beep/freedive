@@ -67,7 +67,7 @@ internal class GuidePanel(private val context: Context) {
     val layer = FrameLayout(context).apply {
         isSaveFromParentEnabled = false
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-        importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        excludeFromContentCaptureCompat(true)
     }
     val voicePill = VoicePill(context)
     private val annotation = ScreenArtwork(context)
