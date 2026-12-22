@@ -996,7 +996,7 @@ internal class AgentRun(
                     home = view
                     arrived = false
                     phase = Phase.CHECKING
-                    if (!service.performGlobalAction(SystemNavigation.ALL_APPS.action)) return@read missing()
+                    if (Build.VERSION.SDK_INT < 31 || !service.performGlobalAction(SystemNavigation.ALL_APPS.action)) return@read missing()
                     return@read later(service.resources.getInteger(android.R.integer.config_mediumAnimTime).toLong()) { scan() }
                 }
                 if (view == home) return@read missing()
