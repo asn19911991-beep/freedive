@@ -237,11 +237,11 @@ class ModelSettings : Activity() {
                         }, 4)
                     }
                 }
-                if (android.os.Build.VERSION.SDK_INT >= 30) heading.if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = getString(R.string.model_collapsed)
+                if (android.os.Build.VERSION.SDK_INT >= 30) heading.stateDescription = getString(R.string.model_collapsed)
                 heading.setOnClickListener {
                     val expand = choices.isGone
                     choices.isGone = !expand
-                    if (android.os.Build.VERSION.SDK_INT >= 30) heading.if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = getString(if (expand) R.string.model_expanded else R.string.model_collapsed)
+                    if (android.os.Build.VERSION.SDK_INT >= 30) heading.stateDescription = getString(if (expand) R.string.model_expanded else R.string.model_collapsed)
                     val arrow = if (expand) R.drawable.model_collapse else R.drawable.model_expand
                     heading.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, arrow, 0)
                     if (expand) choices.doOnLayout {
@@ -479,12 +479,12 @@ class ModelSettings : Activity() {
                 if (!provider.requiresKey) line(noThinking, 2)
             }
             val more = button(R.string.pip_options, R.id.model_options).apply {
-                stateDescription = getString(R.string.model_collapsed)
+                if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = getString(R.string.model_collapsed)
                 setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.model_expand, 0)
                 setOnClickListener {
                     val expand = options.isGone
                     options.isGone = !expand
-                    stateDescription = getString(if (expand) R.string.model_expanded else R.string.model_collapsed)
+                    if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = getString(if (expand) R.string.model_expanded else R.string.model_collapsed)
                     val arrow = if (expand) R.drawable.model_collapse else R.drawable.model_expand
                     setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, arrow, 0)
                     if (expand) options.doOnLayout {
