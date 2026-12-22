@@ -746,7 +746,7 @@ internal class ControlPanel(
     }
 
     fun completed(message: String, receipt: Boolean) {
-        stop.stateDescription = message
+        if (Build.VERSION.SDK_INT >= 30) stop.stateDescription = message
         if (receipt) {
             done(message, true)
         } else {
