@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PointF
-import android.graphics.Insets
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -62,7 +61,7 @@ internal class GuidePanel(private val context: Context) {
             setTextColor(textColor)
         }
 
-    private var edges = Insets.NONE
+    private var edges = Rect()
     private var keyboard = 0
     val layer = FrameLayout(context).apply {
         isSaveFromParentEnabled = false
@@ -256,7 +255,7 @@ internal class GuidePanel(private val context: Context) {
                 return@OnPreDrawListener false
             }
             val draw = pendingInk
-            if (draw != null && layer.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) != true) {
+            if (draw != null && keyboard == 0) {
                 pendingInk = null
                 draw()
             }
@@ -276,13 +275,14 @@ internal class GuidePanel(private val context: Context) {
                 preferred = Gravity.BOTTOM
                 previousTip = null
                 grip.isPressed = false
-                edges = Insets.NONE
+                edges = Rect()
                 keyboard = 0
             }
         })
         layer.setOnApplyWindowInsetsListener { _, insets ->
-            edges = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
+            edges = Rect(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            keyboard = (insets.systemWindowInsetBottom - insets.stableInsetBottom).coerceAtLeast(0)
             position(placement)
             insets
         }
