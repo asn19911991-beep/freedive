@@ -16,7 +16,7 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 
 class PipEntrySettings : Activity() {
-    @SuppressLint("NewApi")
+    @field:SuppressLint("NewApi")
     private val roles by lazy { if (Build.VERSION.SDK_INT >= 29) getSystemService(RoleManager::class.java) else null }
     private lateinit var access: Button
     private lateinit var assistant: Button
