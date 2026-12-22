@@ -183,8 +183,11 @@ class ControlActivity : Activity() {
             val fade = GradientDrawable().apply { orientation = GradientDrawable.Orientation.TOP_BOTTOM }
             background = fade
             portrait.addOnLayoutChangeListener { _, _, y, _, bottom, _, _, _, _ ->
-                if (height > 0) fade.setColors(intArrayOf(top, sky, ink, ink),
-                    floatArrayOf(0f, y.toFloat() / height, bottom.toFloat() / height, 1f))
+                if (height > 0) {
+                    if (Build.VERSION.SDK_INT >= 29) fade.setColors(intArrayOf(top, sky, ink, ink),
+                        floatArrayOf(0f, y.toFloat() / height, bottom.toFloat() / height, 1f))
+                    else fade.setColor(ink)
+                }
             }
         }.apply {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, ink))
@@ -306,8 +309,10 @@ class ControlActivity : Activity() {
             else -> R.string.pip_live_text_mode
         }
         summary.setText(live ?: sharing)
-        ask.stateDescription = if (session != null) getText(sharing) else null
-        findViewById<View>(R.id.pip_mic).stateDescription = if (live != null) summary.text else null
+        if (Build.VERSION.SDK_INT >= 30) {
+            ask.stateDescription = if (session != null) getText(sharing) else null
+            findViewById<View>(R.id.pip_mic).stateDescription = if (live != null) summary.text else null
+        }
     }
 
     private fun hideKeyboard() {
