@@ -10,6 +10,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.graphics.PointF
 import android.graphics.Rect
 import android.os.Build
@@ -57,10 +58,26 @@ class ControlService : AccessibilityService() {
     internal var area = Rect()
         private set
 
-    private fun safeArea() = manager.currentWindowMetrics.let { metrics ->
-        val bars = metrics.windowInsets.getInsetsIgnoringVisibility(
-            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        metrics.bounds.apply { inset(bars) }
+    private fun safeArea(): Rect {
+        if (Build.VERSION.SDK_INT >= 30) return manager.currentWindowMetrics.let { metrics ->
+            val bars = metrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            metrics.bounds.apply { inset(bars) }
+        }
+        // Android 9 has no WindowMetrics/WindowInsets.Type. Use the physical display
+        // size and the system bar dimensions as a conservative overlay-safe area.
+        val displaySize = Point()
+        @Suppress("DEPRECATION")
+        manager.defaultDisplay.getRealSize(displaySize)
+        fun systemDimension(name: String): Int {
+            val id = resources.getIdentifier(name, "dimen", "android")
+            return if (id == 0) 0 else resources.getDimensionPixelSize(id)
+        }
+        val top = systemDimension("status_bar_height")
+        val navName = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+            "navigation_bar_height_landscape" else "navigation_bar_height"
+        val bottom = systemDimension(navName)
+        return Rect(0, top, displaySize.x, (displaySize.y - bottom).coerceAtLeast(top))
     }
 
     // Raw touch and node coordinates start at the physical left edge.
@@ -88,8 +105,9 @@ class ControlService : AccessibilityService() {
         PixelFormat.TRANSLUCENT
     ).apply {
         // Android 12 can ignore system bar insets for accessibility overlays.
-        fitInsetsTypes = 0
-        layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = 0
+        if (Build.VERSION.SDK_INT >= 28)
+            layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         gravity = Gravity.TOP or horizontalGravity
         x = area.left
         y = area.top
@@ -277,7 +295,8 @@ class ControlService : AccessibilityService() {
 
     internal fun keyboardVisible(onFailure: Boolean = true): Boolean = try {
         // The IME window can still cover controls during its exit animation.
-        manager.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.ime()) || withWindows { windows ->
+        (Build.VERSION.SDK_INT >= 30 &&
+            manager.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.ime())) || withWindows { windows ->
             windows.any {
                 it.displayId == Display.DEFAULT_DISPLAY && it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD
             }
