@@ -281,10 +281,12 @@ class ControlService : AccessibilityService() {
     // Pip and the keyboard can temporarily hold focus above the same app.
     internal fun sameWindow(id: Int): Boolean = try {
         withWindows { windows ->
-            windows.any { it.id == id && it.displayId == Display.DEFAULT_DISPLAY &&
+            windows.any { it.id == id &&
+                (Build.VERSION.SDK_INT < 30 || it.displayId == Display.DEFAULT_DISPLAY) &&
                 it.type == AccessibilityWindowInfo.TYPE_APPLICATION && !it.isInPictureInPictureMode } &&
                 windows.none {
-                    it.id != id && (it.isActive || it.isFocused) &&
+                    it.id != id && (Build.VERSION.SDK_INT < 30 || it.displayId == Display.DEFAULT_DISPLAY) &&
+                        (it.isActive || it.isFocused) &&
                         it.type != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY &&
                         it.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD
                 }
@@ -298,7 +300,8 @@ class ControlService : AccessibilityService() {
         (Build.VERSION.SDK_INT >= 30 &&
             manager.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.ime())) || withWindows { windows ->
             windows.any {
-                it.displayId == Display.DEFAULT_DISPLAY && it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD
+                (Build.VERSION.SDK_INT < 30 || it.displayId == Display.DEFAULT_DISPLAY) &&
+                    it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD
             }
         }
     } catch (_: RuntimeException) {
