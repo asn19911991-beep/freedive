@@ -58,7 +58,7 @@ internal class ControlPanel(
     private val root = object : LinearLayout(service) {
         override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
             super.onWindowFocusChanged(hasWindowFocus)
-            if (hasWindowFocus && editing) windowInsetsController?.show(WindowInsets.Type.ime())
+            if (hasWindowFocus && editing) (service.getSystemService(InputMethodManager::class.java)).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
         }
 
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -182,8 +182,12 @@ internal class ControlPanel(
         root.minimumHeight = if (shrinking) root.height else 0
         if (shrinking) {
             stop.visibility = View.INVISIBLE
-            root.viewTreeObserver.registerFrameCommitCallback {
-                if (active && stop.isInvisible) place()
+            if (Build.VERSION.SDK_INT >= 29) {
+                root.viewTreeObserver.registerFrameCommitCallback {
+                    if (active && stop.isInvisible) place()
+                }
+            } else {
+                root.post { if (active && stop.isInvisible) place() }
             }
             return
         }
@@ -341,11 +345,11 @@ internal class ControlPanel(
             }
         }
         root.setOnApplyWindowInsetsListener { _, insets ->
-            val ime = WindowInsets.Type.ime()
-            val visible = insets.isVisible(ime)
+            val visible = if (Build.VERSION.SDK_INT >= 30) insets.isVisible(WindowInsets.Type.ime())
+                else insets.systemWindowInsetBottom > ui.dp(150)
             if (active && editing && keyboardShown && !visible) keyboard(false)
             keyboardShown = editing && visible
-            if (active && keyboardShown && insets.getInsets(ime).bottom > 0) fitAboveKeyboard()
+            if (active && keyboardShown) fitAboveKeyboard()
             insets
         }
         entry.speak.isEnabled = false
@@ -362,7 +366,8 @@ internal class ControlPanel(
     }
 
     fun checkWindow() {
-        if (!active || runner.windowId == null || main.hasCallbacks(verifyWindow)) return
+        if (!active || runner.windowId == null) return
+        main.removeCallbacks(verifyWindow)
         main.postDelayed(verifyWindow, 100)
     }
 
@@ -423,7 +428,7 @@ internal class ControlPanel(
             return false
         }
         artwork = layer
-        stop.stateDescription = service.getString(R.string.guide_annotation)
+        if (Build.VERSION.SDK_INT >= 30) stop.stateDescription = service.getString(R.string.guide_annotation)
         main.postDelayed(collapse, 12_000)
         return true
     }
@@ -449,8 +454,8 @@ internal class ControlPanel(
 
     // Move the prompt once, with a small gap above the keyboard.
     private fun fitAboveKeyboard() {
-        val metrics = manager.currentWindowMetrics
-        val top = metrics.bounds.bottom - metrics.windowInsets.getInsets(WindowInsets.Type.ime()).bottom
+        val bottomInset = root.rootWindowInsets?.systemWindowInsetBottom ?: 0
+        val top = service.area.bottom - bottomInset
         val space = (top - service.area.top - ui.dp(8)).coerceAtLeast(service.size)
         val limit = minOf(space, service.area.height())
         if (availableHeight == limit) return
@@ -460,7 +465,7 @@ internal class ControlPanel(
 
     private fun keyboard(open: Boolean) {
         if (editing == open) {
-            if (open) input.windowInsetsController?.show(WindowInsets.Type.ime())
+            if (open) service.getSystemService(InputMethodManager::class.java).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
             return
         }
         editing = open
@@ -472,7 +477,7 @@ internal class ControlPanel(
             position.flags = position.flags and LayoutParams.FLAG_NOT_FOCUSABLE.inv()
             manager.updateViewLayout(root, position)
             input.requestFocus()
-            if (input.hasWindowFocus()) input.windowInsetsController?.show(WindowInsets.Type.ime())
+            if (input.hasWindowFocus()) service.getSystemService(InputMethodManager::class.java).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
         } else {
             ime.hideSoftInputFromWindow(input.windowToken, 0)
             root.requestFocus()
@@ -709,7 +714,7 @@ internal class ControlPanel(
         review.visibility = View.GONE
         status.text = message
         status.visibility = View.GONE
-        stop.stateDescription = message
+        if (Build.VERSION.SDK_INT >= 30) stop.stateDescription = message
         // Resize the same touch window so a fast Stop cannot hit the app underneath.
         place()
         body.scrollTo(0, 0)
