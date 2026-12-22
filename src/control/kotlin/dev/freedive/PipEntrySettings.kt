@@ -1,6 +1,6 @@
 package dev.freedive
 
-import android.app.Activity
+import android.annotation.SuppressLint\nimport android.app.Activity
 import android.app.StatusBarManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
@@ -15,7 +15,7 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 
 class PipEntrySettings : Activity() {
-    private val roles by lazy { getSystemService(RoleManager::class.java) }
+    @SuppressLint("NewApi")\n    private val roles by lazy { if (Build.VERSION.SDK_INT >= 29) getSystemService(RoleManager::class.java) else null }
     private lateinit var access: Button
     private lateinit var assistant: Button
 
