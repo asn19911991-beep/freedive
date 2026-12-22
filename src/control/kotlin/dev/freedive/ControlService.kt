@@ -62,7 +62,12 @@ class ControlService : AccessibilityService() {
         if (Build.VERSION.SDK_INT >= 30) return manager.currentWindowMetrics.let { metrics ->
             val bars = metrics.windowInsets.getInsetsIgnoringVisibility(
                 WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            metrics.bounds.apply { inset(bars) }
+            metrics.bounds.apply {
+                left += bars.left
+                top += bars.top
+                right -= bars.right
+                bottom -= bars.bottom
+            }
         }
         // Android 9 has no WindowMetrics/WindowInsets.Type. Use the physical display
         // size and the system bar dimensions as a conservative overlay-safe area.
