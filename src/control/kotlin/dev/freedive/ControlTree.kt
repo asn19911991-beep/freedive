@@ -270,7 +270,7 @@ internal class ControlTree(private val service: AccessibilityService) {
         if (!power.isInteractive || lock.isKeyguardLocked || lock.isDeviceLocked) return null
         return service.withWindows { windows ->
             val window = windows.singleOrNull {
-                it.displayId == Display.DEFAULT_DISPLAY && (it.isActive || it.isFocused) &&
+                (Build.VERSION.SDK_INT < 30 || it.displayId == Display.DEFAULT_DISPLAY) && (it.isActive || it.isFocused) &&
                     it.type != Window.TYPE_ACCESSIBILITY_OVERLAY && it.type != Window.TYPE_INPUT_METHOD
             } ?: return null
             if (window.type != Window.TYPE_APPLICATION || window.isInPictureInPictureMode) return null
